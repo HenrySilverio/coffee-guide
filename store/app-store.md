@@ -79,8 +79,14 @@ Para testar: na aba Preparar, toque em "Começar preparo" e aceite as notificaç
 
 Os nomes de equipamentos e de pessoas aparecem dentro do app apenas como referência das receitas, com a fonte. O app não tem vínculo com essas marcas.
 
+## URL da política de privacidade
+
+https://henrysilverio.github.io/coffee-guide-site/privacidade/
+
+## URL de suporte
+
+https://henrysilverio.github.io/coffee-guide-site/suporte/
+
 ## Ainda falta definir
 
-- URL da política de privacidade (obrigatória).
-- URL de suporte (obrigatória).
 - Copyright, por exemplo "2026 Henrique Silvério".
