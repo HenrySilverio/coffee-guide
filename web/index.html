@@ -18,6 +18,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
 main{flex:1;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain}
+/* No iOS, abrir uma folha punha o anel de foco no botão Fechar e, ao fechar, o foco voltava para o main e riscava a tela. O foco inicial vai para a própria folha (autofocus), e nenhum dos dois recipientes desenha contorno. */
+main:focus-visible,dialog:focus-visible{outline:0}
 h1,h2,h3,.num{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;font-weight:800}
 h1{font-size:34px}h2{font-size:24px}h3{font-size:18px}p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -63,7 +65,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .card{text-align:left;padding:0;border-radius:18px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column}
 .card .ph,.card>svg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .card span{padding:11px 13px 14px;display:block}.card small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:3px}
-dialog{border:0;border-top:var(--t) solid var(--bg);padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog{border:0;border-top:var(--t) solid var(--red);padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto}
 dialog .in{max-width:620px;margin:auto;padding:14px 20px calc(28px + var(--b))}
 dialog .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.top h2{flex:1}
 form label{display:block;font-weight:600;margin-top:14px}
@@ -71,7 +73,7 @@ form input:not([type=file]),select,textarea{width:100%;min-height:48px;padding:1
 .pic{display:grid;place-items:center;height:210px;border-radius:18px;background:var(--soft);overflow:hidden;cursor:pointer;text-align:center;margin:0!important;position:relative}
 .pic img{width:100%;height:100%;object-fit:cover}.pic input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
 .pic:focus-within{outline:3px solid var(--honey)}
-#timer{background:var(--red);color:#fff;border-top-color:var(--red)}
+#timer{background:var(--red);color:#fff}
 #runbar{flex:none;width:100%;background:var(--honey);color:#2b1810;font-weight:600;padding:0 16px}#timer .now{border-radius:16px;padding:6px 4px}@media(prefers-reduced-motion:no-preference){.hit{animation:hit 1.4s}}@keyframes hit{0%{background:#e9a84c}100%{background:transparent}}
 .data{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.data label{display:grid;place-items:center;cursor:pointer;min-height:44px;position:relative}.data input{position:absolute;inset:0;opacity:0;width:100%}.data label:focus-within{outline:3px solid var(--focus)}
 #timer .in{min-height:100%;display:flex;flex-direction:column}
@@ -96,7 +98,7 @@ ul{padding-left:20px;margin:0}li{margin-bottom:4px}
 <button data-tab="beans"><svg viewBox="0 0 24 24"><path d="M6 3h12v3l1 3v12H5V9l1-3zM6 6h12"/><path d="M9 17c0-4 2-5 6-5 0 4-2 5-6 5z"/></svg>Meus cafés</button>
 <button data-tab="drinks"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 6h-2M8 3v2M12 3v2"/></svg>Cantinho</button>
 </nav>
-<dialog id="timer" aria-label="Preparo"></dialog><dialog id="sheet" aria-label="Detalhes"></dialog>
+<dialog id="timer" aria-label="Preparo" autofocus></dialog><dialog id="sheet" aria-label="Detalhes" autofocus></dialog>
 <script>
 {
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
