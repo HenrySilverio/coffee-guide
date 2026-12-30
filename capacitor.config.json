@@ -1,0 +1,7 @@
+{
+  "appId": "com.henrysilverio.coffeeguide",
+  "appName": "Coffee Guide",
+  "webDir": "www",
+  "backgroundColor": "#3f2316",
+  "ios": { "contentInset": "never", "backgroundColor": "#3f2316" }
+}
