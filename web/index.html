@@ -375,7 +375,7 @@ async function connect(){const c=window.claude;if(!c?.use){sync='off';return}
 
 /* ---------- cronômetro ---------- */
 /* window.native só existe no app de loja (src/native.js). Na web, cada função tem um substituto ou não faz nada. */
-const N=window.native||null,APPV='1.0',SUPPORT='';
+const N=window.native||null,APPV='1.0',SUPPORT='coffeeguide.app@outlook.com';
 const buzz=end=>{try{N?N.haptic(end?'end':'step'):navigator.vibrate?.(end?[180,120,180]:180)}catch{}};
 /* avisos do sistema para cada etapa que ainda vai chegar e para o fim do cold brew */
 function alerts(){if(!N)return;const r=S.run,l=[],now=Date.now()+1500;

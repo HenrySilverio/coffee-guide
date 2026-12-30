@@ -43,4 +43,4 @@ Se esta política mudar, a nova versão será publicada neste endereço com a da
 
 ## Contato
 
-[e-mail de contato]
+coffeeguide.app@outlook.com

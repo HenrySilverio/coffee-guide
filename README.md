@@ -47,7 +47,6 @@ A página confere se `window.native` existe. No navegador ela usa os substitutos
 - **Identificador do app:** hoje é `com.henrysilverio.coffeeguide`, em `capacitor.config.json` e no projeto do Xcode. Depois do primeiro envio ele não muda mais, então troque agora se quiser outro.
 - **Teste em iPhone de verdade.** O projeto ainda não foi compilado no Xcode: foi montado e testado no navegador, com os recursos nativos simulados.
 - **Política de privacidade publicada** em um endereço público, com um e-mail de contato. O texto está em `store/privacidade.md`.
-- **E-mail de suporte** na constante `SUPPORT` de `web/index.html`, para aparecer em Sobre e privacidade.
 - **Capturas de tela** tiradas no Simulador. As de `store/capturas/` vieram do navegador e servem de rascunho.
 
 ## Dados
