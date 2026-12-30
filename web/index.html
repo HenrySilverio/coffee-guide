@@ -66,6 +66,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .card .ph,.card>svg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .card span{padding:11px 13px 14px;display:block}.card small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:3px}
 dialog{border:0;border-top:var(--t) solid var(--red);padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow-y:auto}
+.kb dialog{padding-bottom:var(--kb);scroll-padding-bottom:var(--kb);overscroll-behavior:contain}
 dialog .in{max-width:620px;margin:auto;padding:14px 20px calc(28px + var(--b))}
 dialog .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.top h2{flex:1}
 form label{display:block;font-weight:600;margin-top:14px}
@@ -446,6 +447,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=
 $('#sheet').addEventListener('close',()=>{reader?.abort();shown=null;S.draft=null});
 $('#timer').addEventListener('cancel',e=>e.preventDefault());$('#timer').addEventListener('close',bar);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake=null;if(S.run&&!S.run.done)awake(true);if(S.cold&&S.tab==='brew')render();push()}});
+/* No iOS o teclado não encolhe a página: cobre o fim dela e o WebKit a empurra para cima, por baixo da barra de status. Com o teclado aberto (classe kb), as folhas ganham no fim um espaço da altura dele (--kb), o empurrão é desfeito e o campo de texto em foco vai para o meio do que sobra. Só campos de texto: fora do iOS o toque dá foco também a botões, à foto e à lista, e centralizá-los faria o toque cair em outro lugar. Com a página ampliada (zoom de pinça) nada disso roda: quem move a tela é a pessoa. */
+/* shortcut: o iOS só informa a altura quando o teclado termina de subir, então a tela dá um salto curto ao abrir; para acompanhar a animação, ouvir keyboardWillShow em código nativo. */
+const vv=window.visualViewport,fit=e=>{const h=document.documentElement,k=vv.scale>1.01?0:h.clientHeight-vv.height,a=document.activeElement;h.style.setProperty('--kb',k+'px');h.classList.toggle('kb',k>100);if(k>100){scrollTo(0,0);if(e.type!=='scroll'&&a?.matches?.('input:not([type=file]),textarea'))a.scrollIntoView({block:'center'})}};
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);addEventListener('focusin',fit)}
 setInterval(()=>{if(S.cold&&S.tab==='brew'&&!document.activeElement?.matches?.('input,select'))rerow()},60000);
 
 window.claude?.hot?.snapshot(()=>({S,shown}));
