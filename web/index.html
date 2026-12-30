@@ -41,7 +41,8 @@ section{padding:22px 0 0}section>h2{margin-bottom:12px}
 .sum{position:sticky;top:0;z-index:3;background:#2b1810;color:#fff;padding:10px max(12px,env(safe-area-inset-left,0px)) 11px;display:flex;justify-content:center;gap:6px;box-shadow:0 6px 14px -8px #000a}
 .sum div{flex:1 1 0;min-width:0;max-width:150px;text-align:center;background:#ffffff14;border-radius:12px;padding:6px 4px 7px}
 .sum small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
-.sum b{display:block;font:800 19px/1.15 Gabarito,sans-serif;color:var(--honey);overflow-wrap:anywhere}
+.sum b{display:block;font:800 19px/1.15 Gabarito,sans-serif;color:var(--honey);white-space:nowrap}
+.sum div:last-child{flex:1.7 1 0;max-width:190px}.sum div:last-child b{font-size:16px;line-height:22px;overflow:hidden;text-overflow:ellipsis}
 .pick{display:flex;gap:8px}.pick select{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 12px;font:inherit;font-weight:600}.pick .sec{flex:none}
 .resumo{background:var(--soft);border-radius:18px;padding:4px 16px;margin:0}.resumo div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.resumo div:last-child{border:0}
 .resumo dt{color:var(--mut);flex:none}.resumo dd{margin:0;font-weight:700;text-align:right}.resumo small{font-weight:500;color:var(--mut)}
@@ -538,7 +539,7 @@ const A={
  about(){shown={about:1};open($('#sheet'),`<div class="in"><div class="top"><h2>Sobre e privacidade</h2>${close}</div><p>Coffee Guide, versão ${APPV}.</p>
 <section><h3>Privacidade</h3><p style="margin-top:8px">${window.claude?'Nesta versão de teste, dentro do Claude, seus cafés, fotos e preparos ficam neste aparelho e na sua conta do Claude. A leitura do rótulo e a análise enviam a foto e os dados do café ao Claude, e só acontecem quando você escolhe a foto ou pede a análise.':'O Coffee Guide não tem conta, não tem anúncios e não rastreia você. Seus cafés, fotos e preparos ficam só neste aparelho. Nada é enviado para nós nem para terceiros.'}</p><p style="margin-top:8px">A câmera e as fotos são usadas apenas quando você escolhe a foto de um café. As notificações servem só para avisar as etapas do preparo. Para apagar tudo, use “Apagar todos os meus dados” em Meus cafés${window.claude?'':' ou desinstale o app'}.</p></section>
 <section><h3>Receitas</h3><p style="margin-top:8px">As receitas de campeões mostram a fonte e o que foi adaptado. As notas de sensorial de cada receita são estimativas do app, não um dado oficial.</p></section>
-<section><h3>Marcas</h3><p style="margin-top:8px">Hario, V60, Switch, Melodrip, Orea, Origami, Solo, UFO e World Brewers Cup, e os nomes das pessoas citadas, pertencem aos seus donos. O Coffee Guide não tem vínculo com essas marcas e pessoas.</p></section>
+<section><h3>Marcas</h3><p style="margin-top:8px">Hario, V60, Switch, Chemex, AeroPress, Kalita Wave, Clever, Melodrip, Orea, Origami, Solo, UFO e World Brewers Cup, e os nomes das pessoas citadas, pertencem aos seus donos. O Coffee Guide não tem vínculo com essas marcas e pessoas.</p></section>
 ${SUPPORT?`<section><h3>Contato</h3><p style="margin-top:8px">${SUPPORT}</p></section>`:''}</div>`)},
  cold(){S.cold={end:Date.now()+S.h*36e5,name:`${R().n}, ${nf(S.dose,1)} g de café e ${nf(calc().water)} g de água`};alerts();render(true)},
  coldend(){S.cold=null;alerts();render()},
@@ -567,7 +568,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id==='imp'&&t
  if(t.id==='f-photo'&&t.files[0]){const b=$('#fs');b.disabled=true;b.textContent='Preparando a foto…';$('#err').textContent='';try{photo=await shrink(t.files[0]);$('#pic').innerHTML=picIn(photo);readPhoto()}catch{$('#err').textContent='Não consegui abrir essa imagem. Tente outra foto.'}b.disabled=false;b.textContent='Salvar café'}});
 document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!=='bf')return;const f=new FormData(e.target),b={...S.draft};for(const k of FACTS)b[k]=String(f.get(k)||'').trim();const old=items('cafe').find(x=>x.id===b.id);if(old&&FACTS.some(k=>(old[k]||'')!==b[k]))delete b.ia;if(!b.name)return $('#err').textContent='Dê um nome ao café.';
  b.id??='c'+Date.now().toString(36);b.kind='cafe';b.at??=Date.now();if(photo)b.photoData=photo;
- $('#fs').disabled=true;if(!await put(b)){$('#fs').disabled=false;return $('#err').textContent=FULL}S.draft=null;photo=null;reader?.abort();render();beanView(b.id);if(sample&&!b.ia)analyse(b.id)});
+ $('#fs').disabled=true;if(!await put(b)){$('#fs').disabled=false;return $('#err').textContent=FULL}S.draft=null;photo=null;reader?.abort();if(S.tab==='brew'&&!old){S.bean=b.id;setRecipe(S.rec)}render();beanView(b.id);if(sample&&!b.ia)analyse(b.id)});
 $('#sheet').addEventListener('close',()=>{reader?.abort();shown=null;S.draft=null});
 $('#timer').addEventListener('cancel',e=>e.preventDefault());$('#timer').addEventListener('close',bar);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake=null;if(S.run&&!S.run.done)awake(true);if(S.cold&&S.tab==='brew')render();push()}});
