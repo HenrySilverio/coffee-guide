@@ -38,7 +38,13 @@ button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:mani
 .chip[aria-pressed=true]{background:var(--act);color:var(--onact)}
 section{padding:22px 0 0}section>h2{margin-bottom:12px}
 .end{height:32px}
-.sum{position:sticky;top:0;z-index:3;background:var(--red);color:#fff;font-weight:600;font-size:15px;line-height:1.3;padding:9px 16px 10px;display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;border-top:1px solid #ffffff26}
+.sum{position:sticky;top:0;z-index:3;background:#2b1810;color:#fff;padding:10px max(12px,env(safe-area-inset-left,0px)) 11px;display:flex;justify-content:center;gap:6px;box-shadow:0 6px 14px -8px #000a}
+.sum div{flex:1 1 0;min-width:0;max-width:150px;text-align:center;background:#ffffff14;border-radius:12px;padding:6px 4px 7px}
+.sum small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.sum b{display:block;font:800 19px/1.15 Gabarito,sans-serif;color:var(--honey);overflow-wrap:anywhere}
+.pick{display:flex;gap:8px}.pick select{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 12px;font:inherit;font-weight:600}.pick .sec{flex:none}
+.resumo{background:var(--soft);border-radius:18px;padding:4px 16px;margin:0}.resumo div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.resumo div:last-child{border:0}
+.resumo dt{color:var(--mut);flex:none}.resumo dd{margin:0;font-weight:700;text-align:right}.resumo small{font-weight:500;color:var(--mut)}
 .st{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--act);color:var(--onact);font-size:15px;margin-right:10px;vertical-align:2px}
 .ask{font-weight:600;margin:14px 0 8px}h2+.ask{margin-top:0}
 .chip.add{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -299,7 +305,7 @@ V.brew=()=>{const m=M(),cold=m.fam==='cold',bs=items('cafe'),rr=RR[m.fam]||[10,2
 <div class="hero"><div class="wrap">${BRAND}<div class="txt"><h1>${m.n}</h1><p class="rn" id="rn"></p><p class="num" id="read" hidden></p></div>${art(S.m)}</div></div>
 <div class="sum" id="sum"></div>
 <div class="wrap">${S.cold?coldBox():''}
-<section>${hd(1,'Qual café você vai usar?')}<div class="row" role="group" aria-label="Café"><button class="chip" data-pick="" aria-pressed="${!bean()}">Qualquer café</button>${bs.map(b=>`<button class="chip" data-pick="${esc(b.id)}" aria-pressed="${b.id===S.bean}">${esc(b.name)}</button>`).join('')}<button class="chip add" data-a="new">Cadastrar café</button></div><p class="note" id="roast"></p></section>
+<section>${hd(1,'Qual café você vai usar?')}<div class="pick"><select id="bean" aria-label="Café"><option value="">Qualquer café</option>${bs.map(b=>`<option value="${esc(b.id)}" ${b.id===S.bean?'selected':''}>${esc(b.name)}${ROAST[b.roast].a||b.roast==='media'?' · '+ROAST[b.roast].n.toLowerCase():''}</option>`).join('')}</select><button class="sec" data-a="new">Cadastrar</button></div><p class="note" id="roast"></p></section>
 <section>${hd(2,'Qual método?')}<div class="row" style="flex-wrap:wrap" role="group" aria-label="Método">${Object.entries(METHODS).map(([k,x])=>`<button class="chip" data-m="${k}" aria-pressed="${k===S.m}">${x.n}</button>`).join('')}</div><p class="note" id="mtip"></p></section>
 <section>${hd(3,'Qual receita?')}<p class="ask">O que você quer sentir na xícara?</p><div class="row" role="group" aria-label="Sensorial">${[['','Tudo'],...Object.entries(SENS)].map(([k,n])=>`<button class="chip" data-goal="${k}" aria-pressed="${k===S.goal}">${n}</button>`).join('')}</div>
 <p class="ask">${S.goal?'Melhores para '+SENS[S.goal].toLowerCase():'Receitas para '+m.n}</p><div class="row recs" role="group" aria-label="Receitas">${rank().map(r=>`<button class="rec" data-r="${r.id}" aria-pressed="${r.id===S.rec}"><span class="tag">${r.tag||'Receita da casa'}</span><h3>${r.n}</h3><p>${r.by?r.by+'. ':''}${r.d}</p><small>1:${nf(r.r,1)} · ${r.fam==='cold'?r.h+' h':m.noc?'fogo baixo':r.c+' °C'} · moagem ${r.g}</small></button>`).join('')}</div><p class="note">${NOTE[m.fam]||'Receitas da casa e métodos publicados por campeões, quando existem.'}</p></section>
@@ -311,7 +317,7 @@ ${ctl('r','Água para cada grama de café',...rr,.1)}
 ${cold?ctl('h','Tempo de infusão',8,24,1):m.noc?'':ctl('c','Temperatura da água',80,99,1)}
 
 <p class="note" id="tip"></p><button class="sec" data-a="reset" style="margin-top:12px">Voltar à receita original</button></section>
-<section>${hd(5,'Passo a passo')}<p class="note" id="sum2" style="margin:0 0 4px"></p><ol class="steps" id="steps"></ol><p class="note" id="src"></p><button class="go" data-a="${cold?'cold':'start'}">${cold?'Começar infusão agora':'Começar preparo'}</button></section></div><div class="end"></div></div>`};
+<section>${hd(5,'Resumo do preparo')}<dl class="resumo" id="resumo"></dl><h3 style="margin:18px 0 4px">Passo a passo</h3><ol class="steps" id="steps"></ol><p class="note" id="src"></p><button class="go" data-a="${cold?'cold':'start'}">${cold?'Começar infusão agora':'Começar preparo'}</button></section></div><div class="end"></div></div>`};
 /* ---------- guia ---------- */
 const go=(m,r,t)=>`<button class="sec" data-go="${m}|${r}">${t}</button>`;
 const GUIDE=[
@@ -363,7 +369,9 @@ function paint(){if(S.tab!=='brew')return;const w=calc(),r=R(),m=M(),cold=m.fam=
  {const big=r.o&&!cold&&S.dose>r.o*1.4,out=S.dose<m.min||S.dose>m.max;$('#yield').className='note'+(out?' warn':'');$('#yield').textContent=out?`${t.dose} de café foge do ideal para ${m.n}, que vai de ${m.min} a ${m.max} g. Mude a água, a proporção ou o método.`:`Rende perto de ${nf(Math.max(0,Math.round((w.water-2*S.dose)/10)*10))} ml, porque o pó segura parte da água.`+(big?` A receita original usa ${nf(r.o,1)} g de café. Com mais pó, o tempo final pode passar do indicado.`:'')}
  $('#src').innerHTML=[r.o?`Original: ${nf(r.o,1)} g de café e ${nf(r.o*r.r)} g de água${r.ice?' e gelo':''}.`:'',r.ad||'',r.src?`Fonte: <a href="${r.src[1]}" target="_blank" rel="noopener">${r.src[0]}</a>.`:''].filter(Boolean).join(' ');
  const heat=cold?`${t.h} ${r.u||'na geladeira'}`:m.noc?'fogo baixo':t.c,parts=[`${t.dose} de café`,`${nf(w.hot)} g de água`,...(w.ice?[`${nf(w.ice)} g de gelo`]:[]),heat];
- $('#read').innerHTML=parts.join('<br>');$('#sum').innerHTML=parts.map(x=>`<span>${x}</span>`).join('')+`<span>moagem ${r.g.split(',')[0]}</span>`;$('#sum2').textContent=`${m.n}, ${r.n}${bean()?', com '+bean().name:''}.`;
+ $('#read').innerHTML=parts.join('<br>');{const b=bean(),gr=r.g.split(',')[0],cell=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`,row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,tot=cold?t.h:clock((r.k||m.k)===1?r.end:Math.round(r.end*(r.k||m.k)/5)*5)+' min';
+  $('#sum').innerHTML=cell('Café',t.dose)+cell('Água',nf(w.hot)+' g')+(w.ice?cell('Gelo',nf(w.ice)+' g'):'')+cell(cold?'Tempo':m.noc?'Fogo':'Temp.',cold?t.h:m.noc?'baixo':t.c)+cell('Moagem',gr);
+  $('#resumo').innerHTML=row('Café',b?esc(b.name)+[b.roaster,b.process,b.roast!=='nd'?ROAST[b.roast].n.toLowerCase():''].filter(Boolean).map(x=>'<br><small>'+esc(x)+'</small>').join(''):'Qualquer café')+row('Método',m.n)+row('Receita',r.n+(r.by?'<br><small>'+r.by+'</small>':''))+row('Café moído',t.dose)+row('Água',nf(w.hot)+' g'+(w.ice?' e '+nf(w.ice)+' g de gelo':''))+row('Proporção',t.r)+row(cold?'Infusão':m.noc?'Fogo':'Temperatura',cold?`${t.h} ${r.u||'na geladeira'}`:m.noc?'Baixo, com água já quente':t.c)+row('Moagem',r.g[0].toUpperCase()+r.g.slice(1))+row(cold?'Tempo total':'Tempo de preparo',tot)+row('Rende',`perto de ${nf(Math.max(0,Math.round((w.water-2*S.dose)/10)*10))} ml`)}
  $('#tip').textContent=`Moagem ${r.g}. 1 g de água é igual a 1 ml.`;$('#mtip').textContent=m.tip;
  {const b=bean();$('#roast').textContent=!b?(items('cafe').length?'Escolha um café para o app ajustar a temperatura à torra e lembrar das suas notas.':'Cadastre seus cafés para o app ajustar a temperatura à torra e lembrar das suas notas.'):cold||m.noc?ROAST[b.roast].n+'.':b&&!cold?ROAST[b.roast].n+(ROAST[b.roast].a?': temperatura da receita ajustada em '+(ROAST[b.roast].a>0?'+':'−')+Math.abs(ROAST[b.roast].a)+' °C.':': temperatura da receita mantida.'):''}
  $('#steps').innerHTML=cold?r.s.map((x,i)=>`<li><b>${i+1}</b><span>${x.replace('{w}',nf(w.hot)).replace('{i}',nf(w.ice)).replace('{h}',S.h)}</span><b></b></li>`).join(''):(p=>p.steps.map(s=>`<li><b>${clock(s.t)}</b><span>${s.x}</span><b>${s.add?'até '+nf(s.g)+' g':''}</b></li>`).join('')+`<li><b>${clock(p.end)}</b><span>Pronto para servir</span><b></b></li>`)(plan());
