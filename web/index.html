@@ -548,7 +548,7 @@ ${SUPPORT?`<section><h3>Contato</h3><p style="margin-top:8px">${SUPPORT}</p></se
  async log(){const r=S.run;if(!await put({id:'l'+Date.now().toString(36),kind:'log',at:Date.now(),bean:r.bean,rec:r.rec||'',title:r.title,sum:r.sum,stars:r.stars,note:$('#ln').value.trim()}))return $('#terr').textContent=FULL;quit();S.tab='beans';render(true)},
  new(){photo=null;form({})},edit(b){photo=null;form({...items('cafe').find(x=>x.id===b.dataset.id)})},
  use(b){S.bean=b.dataset.id;S.goal='';S.tab='brew';setRecipe(S.rec);$('#sheet').close();render(true)},
- async del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para excluir';return}b.disabled=true;try{await busy;await remove(items('cafe').find(x=>x.id===b.dataset.id));if(S.bean===b.dataset.id)S.bean='';$('#sheet').close();render()}catch{b.disabled=false;$('#err').textContent='Não consegui excluir agora. Tente de novo.'}},
+ async del(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para excluir';return}b.disabled=true;try{await busy;await remove(items('cafe').find(x=>x.id===b.dataset.id));if(S.bean===b.dataset.id){S.bean='';setRecipe(S.rec)}$('#sheet').close();render()}catch{b.disabled=false;$('#err').textContent='Não consegui excluir agora. Tente de novo.'}},
  analyse(b){analyse(b.dataset.id)},stop(){reader?.abort()},
  close(){$('#sheet').close()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
