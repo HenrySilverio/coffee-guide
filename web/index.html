@@ -326,9 +326,18 @@ let db=null,assets=null,path='',busy=null,dl=null;const pics={};
 const FULL='Não deu para salvar: o espaço deste app está cheio. Exporte um backup e apague cafés antigos.';
 const toBlob=d=>new Blob([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});
 /* As fotos ficam no IndexedDB, que tem muito mais espaço que o localStorage. Sem ele, voltam a ficar junto do café. */
-const idb=(()=>{let p;const tx=m=>(p??=new Promise((ok,no)=>{const q=indexedDB.open('coffee-guild',1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)})).then(d=>d.transaction('photos',m));
- const run=(m,f)=>tx(m).then(t=>new Promise((ok,no)=>{const q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
- return{set:(k,v)=>run('readwrite',s=>s.put(v,k)),get:k=>run('readonly',s=>s.get(k)),del:k=>run('readwrite',s=>s.delete(k)).catch(()=>{})}})();
+const idb=(()=>{let p;const req=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)}),
+ open=n=>{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>q.result.createObjectStore('photos');return req(q)},
+ /* O banco se chamava 'coffee-guild'. Com o novo ainda vazio, copia as fotos do antigo numa transação só e deixa a marca '.old' para não repetir; o antigo só some em "Apagar todos os meus dados".
+    shortcut: sem indexedDB.databases() (Firefox antes do 126) não migra, para não criar o banco antigo à toa. */
+ start=async()=>{const d=await open('coffee-guide');
+  try{if(indexedDB.databases&&!await req(d.transaction('photos').objectStore('photos').count())&&(await indexedDB.databases()).some(x=>x.name==='coffee-guild')){
+    const o=await open('coffee-guild');let ks,vs;try{const s=o.transaction('photos').objectStore('photos');[ks,vs]=await Promise.all([req(s.getAllKeys()),req(s.getAll())])}finally{o.close()}
+    const t=d.transaction('photos','readwrite'),s=t.objectStore('photos');ks.forEach((k,i)=>s.put(vs[i],k));s.put(1,'.old');await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}}
+  catch(e){console.warn('idb antigo',e)}return d},
+ tx=m=>(p??=start()).then(d=>d.transaction('photos',m)),
+ run=(m,f)=>tx(m).then(t=>new Promise((ok,no)=>{const q=f(t.objectStore('photos'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+ return{set:(k,v)=>run('readwrite',s=>s.put(v,k)),get:k=>run('readonly',s=>s.get(k)),del:k=>run('readwrite',s=>s.delete(k)).catch(()=>{}),clear:()=>run('readwrite',s=>s.clear()).catch(()=>{})}})();
 async function put(it){it={...it};if(it.photoData){try{await idb.set(it.id,it.photoData);pics[it.id]=it.photoData;delete it.photoData;it.pl=1}catch(e){console.warn('idb',e)}}
  const l=[...local.filter(x=>x.id!==it.id),it];if(!keep(LOC,l))return false;local=l;remote=remote.filter(x=>x.id!==it.id);push();return true}
 function push(){return busy??=(async()=>{let fails=0;while(db&&local.length&&!fails){const it=local[0];try{const o={...it},d=o.photoData||(o.pl&&pics[o.id]);delete o.photoData;delete o.pl;
@@ -343,12 +352,12 @@ async function remove(b){if(remote.some(x=>x.id===b.id)){await db.doc(path+'/'+b
 const plural=(n,a,b)=>`${n} ${n===1?a:b}`;
 async function exportAll(){const say=t=>{dmsg=t;const e=$('#dmsg');if(e)e.textContent=t};say('Preparando o backup…');
  try{const out=[];for(const x of[...items('cafe'),...items('log')]){const o={...x};delete o.pl;if(o.kind==='cafe'){delete o.photoData;try{const d=await savedPhoto(x);if(d)o.photoData=d}catch{}delete o.photo}out.push(o)}
-  const data=new Blob([JSON.stringify({app:'coffee-guild',v:VER,at:Date.now(),items:out})],{type:'application/json'}),filename='coffee-guide-backup.json';
+  const data=new Blob([JSON.stringify({app:'coffee-guide',v:VER,at:Date.now(),items:out})],{type:'application/json'}),filename='coffee-guide-backup.json';
   if(dl)await dl.save({filename,data});else if(N)await N.saveFile(filename,await data.text());else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   say(`Backup salvo com ${plural(items('cafe').length,'café','cafés')} e ${plural(items('log').length,'preparo','preparos')}.`)}
  catch(e){console.warn(e);say(e?.code==='declined'?'Backup cancelado.':'Não consegui salvar o backup agora.')}}
 async function importAll(file){const say=t=>{dmsg=t;const e=$('#dmsg');if(e)e.textContent=t};say('Lendo o backup…');
- try{if(file.size>2e8)throw 0;const j=JSON.parse(await file.text());if(j?.app!=='coffee-guild'||!Array.isArray(j.items))throw 0;
+ try{if(file.size>2e8)throw 0;const j=JSON.parse(await file.text());if(!['coffee-guide','coffee-guild'].includes(j?.app)||!Array.isArray(j.items))throw 0;
   let c=0,l=0;for(const x of j.items.slice(0,5000)){const it=fixItem(x);if(!it)continue;delete it.pl;delete it.photo;if(!await put(it)){say(FULL);return}it.kind==='cafe'?c++:l++}
   say(`Backup importado: ${plural(c,'café','cafés')} e ${plural(l,'preparo','preparos')}.`);render()}
  catch(e){console.warn(e);say('Este arquivo não é um backup do Coffee Guide.')}}
@@ -397,7 +406,7 @@ const A={
  export(){exportAll()},
  async wipe(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Apagar tudo? Toque de novo';return}b.disabled=true;let ok=true;
   for(const x of[...items('cafe'),...items('log')])try{await remove(x)}catch(e){console.warn(e);ok=false}
-  local=[];try{localStorage.removeItem(KEY);localStorage.removeItem(LOC)}catch{}for(const k in pics){idb.del(k);delete pics[k]}
+  local=[];try{localStorage.removeItem(KEY);localStorage.removeItem(LOC)}catch{}for(const k in pics)delete pics[k];idb.clear().then(()=>{try{indexedDB.deleteDatabase('coffee-guild')}catch{}})
   clearInterval(tick);S=fixState({});S.tab='beans';dmsg=ok?'Todos os seus dados foram apagados.':'Apaguei os dados deste aparelho, mas não consegui apagar os da sua conta agora.';bar();alerts();render(true)},
  about(){shown={about:1};open($('#sheet'),`<div class="in"><div class="top"><h2>Sobre e privacidade</h2>${close}</div><p>Coffee Guide, versão ${APPV}.</p>
 <section><h3>Privacidade</h3><p style="margin-top:8px">${window.claude?'Nesta versão de teste, dentro do Claude, seus cafés, fotos e preparos ficam neste aparelho e na sua conta do Claude. A leitura do rótulo e a análise enviam a foto e os dados do café ao Claude, e só acontecem quando você escolhe a foto ou pede a análise.':'O Coffee Guide não tem conta, não tem anúncios e não rastreia você. Seus cafés, fotos e preparos ficam só neste aparelho. Nada é enviado para nós nem para terceiros.'}</p><p style="margin-top:8px">A câmera e as fotos são usadas apenas quando você escolhe a foto de um café. As notificações servem só para avisar as etapas do preparo. Para apagar tudo, use “Apagar todos os meus dados” em Meus cafés${window.claude?'':' ou desinstale o app'}.</p></section>
