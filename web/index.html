@@ -51,7 +51,7 @@ section{padding:22px 0 0}section>h2{margin-bottom:12px}
 .guide details{background:var(--soft);border-radius:18px;padding:0 16px;margin-top:10px}
 .guide summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700;font-size:17px;cursor:pointer;list-style:none}
 .guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";font-size:24px;color:var(--act);font-weight:500}.guide details[open] summary::after{content:"−"}
-.guide details>div{padding:0 0 16px;display:grid;gap:10px;line-height:1.5}.guide h3{margin-top:6px;font-size:16px}.guide summary{padding:8px 0}.guide .sec{justify-self:start}
+.guide details>div{padding:0 0 16px;display:grid;gap:10px;line-height:1.5}.guide h3{margin-top:6px;font-size:16px}.guide summary{padding:8px 0}.guide .sec{justify-self:start;background:var(--bg)}
 .guide ul,.guide ol{padding-left:20px;display:grid;gap:6px}.guide dl{display:grid;gap:8px}.guide dt{font-weight:700}.guide dd{margin:0;color:var(--mut)}
 .recs{scroll-snap-type:x mandatory;scroll-padding-left:20px;gap:12px}
 .rec{flex:0 0 min(74%,270px);scroll-snap-align:start;text-align:left;padding:16px;border-radius:18px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
@@ -108,6 +108,8 @@ ul{padding-left:20px;margin:0}li{margin-bottom:4px}
 @media(prefers-reduced-motion:no-preference){.liq{transition:transform .4s linear}}
 /* movimento: vapor, chaleira, gotas, entrada das telas e profundidade ao toque. Com "reduzir movimento" ligado, o vapor fica parado e o resto some. */
 .stm path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.3}
+/* o vapor sobe além da moldura do desenho; sem isto ele aparece cortado no topo */
+.hero .wrap>svg,.art>svg{overflow:visible}
 #timer .art{position:relative}.fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #timer .pl,.ket,.drip{display:none}
 .rec,.chip,.go,.sec,.sq{transition:transform .15s ease,box-shadow .2s ease}
@@ -383,7 +385,9 @@ ${ls.length?`<section><h2>Últimos preparos</h2>${ls.slice(0,20).map(logRow).joi
 <section><h2>Seus dados</h2><p class="note" style="margin:0">Cafés, fotos e preparos ficam guardados neste aparelho. O backup leva tudo em um arquivo, para guardar ou passar para outro aparelho.</p><div class="data">${dl||!window.claude?'<button class="sec" data-a="export">Exportar backup</button>':''}<label class="sec">Importar backup<input type="file" id="imp" accept="application/json,.json" aria-label="Importar backup"></label><button class="sec" data-a="about">Sobre e privacidade</button><button class="sec warn" data-a="wipe">Apagar todos os meus dados</button></div><p class="note" id="dmsg" role="status">${esc(dmsg)}</p></section><div class="end"></div></div>`};
 const logRow=l=>`<div class="log"><b>${esc(l.title)}</b> <span aria-label="${+l.stars} de 5 estrelas" style="color:var(--act)">${'★'.repeat(clamp(+l.stars||0,0,5))}</span><p class="note" style="margin:0">${esc(l.sum)}, ${new Date(l.at).toLocaleDateString('pt-BR')}</p>${l.note?`<p>${esc(l.note)}</p>`:''}</div>`;
 V.drinks=()=>`<div class="hero"><div class="wrap" style="display:block;min-height:0;padding-bottom:24px">${BRAND}<h1>Cantinho</h1><p style="margin-top:8px">Leite, mel, espumas e cafés gelados.</p></div></div><div class="wrap"><section><div class="row" role="group" aria-label="Filtro">${KINDS.map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${k===S.kind}">${n}</button>`).join('')}</div></section><section><div class="grid">${DRINKS.filter(d=>d.k.includes(S.kind)).map(d=>`<button class="card" data-drink="${d.id}">${cup(d)}<span><h3>${d.n}</h3><small>${d.d}</small></span></button>`).join('')}</div></section><div class="end"></div></div>`;
-function render(top){const y=$('#view').scrollTop;$('#view').innerHTML=V[S.tab]();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));paint();$('#view').scrollTop=top?0:y;if(top){const v=$('#view');v.classList.remove('in');void v.offsetWidth;v.classList.add('in');const c=$('.rec[aria-pressed=true]'),w=c?.parentNode;if(c)w.scrollLeft+=c.getBoundingClientRect().left-w.getBoundingClientRect().left-20}bar();save()}
+function render(top){const y=$('#view').scrollTop;$('#view').innerHTML=V[S.tab]();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));paint();$('#view').scrollTop=top?0:y;if(top){const v=$('#view');v.classList.remove('in');void v.offsetWidth;v.classList.add('in');seeRec()}bar();save()}
+/* traz a receita escolhida para o começo da faixa horizontal */
+function seeRec(){const c=$('.rec[aria-pressed=true]'),w=c?.parentNode;if(c)w.scrollLeft+=c.getBoundingClientRect().left-w.getBoundingClientRect().left-20}
 /* troca de receita mantém a posição da faixa horizontal */
 function rerow(){const x=[...document.querySelectorAll('#view .row')].map(e=>e.scrollLeft);render();document.querySelectorAll('#view .row').forEach((e,i)=>e.scrollLeft=x[i]||0)}
 
@@ -437,7 +441,7 @@ function advice(b){const ia=b.ia,l=ia?.melhores?.length?ia.melhores:guess(b),bus
 ${ia?`<div class="bars">${Object.entries(ia.perfil||{}).map(([k,n])=>`<div><span>${SENS[k]||''}</span><i><b style="width:${clamp(+n||0,0,5)*20}%"></b></i></div>`).join('')}</div>`:''}
 <p class="note" role="status">${busy?'Analisando este café… pode levar um ou dois minutos.':ia?`Análise do Claude${ia.web?', com pesquisa na web':''}. É uma estimativa: o seu paladar decide.`:'Sugestão calculada só pela torra e pela técnica de cada receita.'}</p>
 ${busy?'<button class="sec" data-a="stop">Cancelar</button>':sample?`<button class="${ia?'sec':'go'}" ${ia?'':'style="margin-top:8px"'} data-a="analyse" data-id="${esc(b.id)}">${ia?'Analisar de novo':'Analisar este café com o Claude'}</button>`:''}
-<div class="adv">${o.map(m=>{const r=RECIPES.find(x=>x.id===m.id);if(!r||!SENS[m.s])return'';return`<button data-rec="${esc(b.id)}|${m.s}"><b>${SENS[m.s]}${m.s===top?', o ponto forte deste café':''}</b><strong>${r.n}</strong><small>${r.by?r.by+'. ':''}${r.fam==='v60'?'V60':r.fam==='press'?'Prensa':'Cold brew'}, 1:${nf(m.r,1)}${r.fam==='cold'?'':`, ${+m.c} °C`}</small><span>${esc(m.why)}</span></button>`}).join('')}</div>
+<div class="adv">${o.map(m=>{const r=RECIPES.find(x=>x.id===m.id);if(!r||!SENS[m.s])return'';return`<button data-rec="${esc(b.id)}|${m.s}"><b>${SENS[m.s]}${m.s===top?', o ponto forte deste café':''}</b><strong>${r.n}</strong><small>${r.by?r.by+'. ':''}${r.fam==='v60'?'V60':METHODS[r.fam].n}, 1:${nf(m.r,1)}${r.fam==='cold'||METHODS[r.fam]?.noc?'':`, ${+m.c} °C`}</small><span>${esc(m.why)}</span></button>`}).join('')}</div>
 ${ia?.fontes?.length?`<p class="note">Fontes: ${ia.fontes.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a>`).join(', ')}</p>`:''}</section>`}
 function useRec(x){const[id,s]=x.split('|'),b=items('cafe').find(y=>y.id===id);if(!b)return;const m=(b.ia?.melhores||guess(b)).find(y=>y.s===s)||guess(b).find(y=>y.s===s),r=RECIPES.find(y=>y.id===m?.id);if(!r)return;S.bean=id;S.goal=s;if(M().fam!==r.fam)setMethod(r.fam==='v60'?'v2':r.fam);setRecipe(r.id,m);S.tab='brew';$('#sheet').close();render(true)}
 async function wakeAI(c){try{const f=await c.use('sample');if(!f)return;const l=await f.limits().catch(()=>null);canSee=!!l?.images;canWeb=!!l?.webSearch;sample=f;if(shown?.bean&&!working)beanView(shown.bean)}catch(e){console.warn(e)}}
@@ -548,7 +552,7 @@ ${SUPPORT?`<section><h3>Contato</h3><p style="margin-top:8px">${SUPPORT}</p></se
  analyse(b){analyse(b.dataset.id)},stop(){reader?.abort()},
  close(){$('#sheet').close()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.tab){S.tab=d.tab;render(true)}else if(d.go){const[m,r]=d.go.split('|');S.goal='';setMethod(m);setRecipe(r);S.tab='brew';render(true)}else if('pick'in d){S.bean=d.pick;setRecipe(S.rec);rerow()}else if(d.m){setMethod(d.m);rerow()}else if(d.r){setRecipe(d.r);rerow()}
+ if(d.tab){S.tab=d.tab;render(true)}else if(d.go){const[m,r]=d.go.split('|');S.goal='';setMethod(m);setRecipe(r);S.tab='brew';render(true)}else if('pick'in d){S.bean=d.pick;setRecipe(S.rec);rerow()}else if(d.m){setMethod(d.m);rerow();seeRec()}else if(d.r){setRecipe(d.r);rerow()}
  else if(d.k){const i=$('#i-'+d.k);S[d.k]=clamp(d.k==='water'?Math.round(S.water/10)*10+ +d.d:r1(S[d.k]+ +d.d*(d.k==='r'?5:1)),+i.min,+i.max);recalc();paint()}
  else if(d.q){S.water=+d.q;recalc();paint()}else if(d.fix){S.fix=d.fix;if(d.fix==='w'){S.water=clamp(S.water,...M().w)}else S.dose=clamp(S.dose,M().min,M().max);recalc();rerow()}
  else if('goal'in d){S.goal=d.goal;if(d.goal){const x=rank()[0],a=bean()?.ia?.melhores?.find(m=>m.s===d.goal&&m.id===x.id);setRecipe(x.id,a)}rerow();const l=$('.recs');if(l)l.scrollLeft=0}
