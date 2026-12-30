@@ -107,28 +107,51 @@ ul{padding-left:20px;margin:0}li{margin-bottom:4px}
 .dhero{background:var(--red);border-radius:22px;overflow:hidden;margin-bottom:18px}.dhero svg{display:block;height:210px;margin:auto}
 @media(min-width:820px){.two{display:grid;grid-template-columns:1fr 1fr;gap:48px}.hero .wrap{min-height:320px}h1{font-size:46px}}
 @media(prefers-reduced-motion:no-preference){.liq{transition:transform .4s linear}}
-/* movimento: vapor, chaleira, gotas, entrada das telas e profundidade ao toque. Com "reduzir movimento" ligado, o vapor fica parado e o resto some. */
-.stm path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.3}
+/* movimento, só com transform e opacity. O que conta o preparo (vapor, chaleira, gotas, êmbolo, chama, gelo) roda sempre; com "reduzir movimento" ligado fica calmo (bloco reduce e fx): vapor, chama e gelo quase parados, gota curta, chaleira num círculo pequeno e lento; o êmbolo desce igual, no tempo do passo. O que é só de interface (entrada das telas, giro em 3D do desenho, resposta ao toque) fica no bloco no-preference e some nesse modo. */
+.stm path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:stm 3.4s ease-in-out infinite}.stm path:nth-child(2){animation-delay:1.5s;animation-duration:4s}
 /* o vapor sobe além da moldura do desenho; sem isto ele aparece cortado no topo */
 .hero .wrap>svg,.art>svg{overflow:visible}
 #timer .art{position:relative}.fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#timer .pl,.ket,.drip{display:none}
-.rec,.chip,.go,.sec,.sq{transition:transform .15s ease,box-shadow .2s ease}
-.rec[aria-pressed=true]{transform:translateY(-3px);box-shadow:0 10px 18px -10px #2b1810aa}
-@media(prefers-reduced-motion:no-preference){
-.stm path{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:stm 3.4s ease-in-out infinite}.stm path:nth-child(2){animation-delay:1.5s;animation-duration:4s}
-#timer[data-st=pause] .stm path{animation-play-state:paused}
+#timer .pl,.ket,.drip,.flame{display:none}
 #timer[data-st=pour] .ket{display:block}
 #timer[data-st=pour] .drip,#timer[data-st=wait] .drip{display:block;animation:drip .9s ease-in infinite}
-.hero .wrap>svg{animation:float 6s ease-in-out infinite}
+#timer[data-act=hold] .drip{display:none}
+#timer[data-act=press] .dn{animation:dn var(--d,20s) linear forwards}
+/* na tela "Pronto para servir" de uma receita em que se aperta, o êmbolo já aparece embaixo */
+#timer .down .dn{animation:none;transform:translateY(var(--y,0)) scaleY(var(--s,1))}
+#timer[data-act=heat] .flame,#timer[data-act=low] .flame{display:block}
+.flame{transform-origin:120px 248px;transition:transform .8s}#timer[data-act=low] .flame{transform:scaleY(.6)}
+.flame path{transform-box:fill-box;transform-origin:50% 100%;animation:flk .42s ease-in-out infinite alternate}.flame path:nth-child(2n){animation-duration:.56s}
+#timer[data-st=pause] .stm path,#timer[data-st=pause] .dn,#timer[data-st=pause] .flame path{animation-play-state:paused}
+.ice rect{animation:bob 5s ease-in-out infinite}.ice rect:nth-child(2){animation-delay:-1.7s}.ice rect:nth-child(3){animation-delay:-3.2s}
+.rec,.chip,.go,.sec,.sq,.card{transition:transform .15s ease,box-shadow .2s ease}
+.rec[aria-pressed=true]{transform:translateY(-3px);box-shadow:0 10px 18px -10px #2b1810aa}
+@media(prefers-reduced-motion:reduce){
+.stm path{animation-name:stm2;animation-duration:7s}.stm path:nth-child(2){animation-duration:8s}
+#timer[data-st=pour] .drip,#timer[data-st=wait] .drip{animation-name:drip2;animation-duration:2.4s}
+.flame{transition:none}.flame path,.flame path:nth-child(2n){animation-name:flk2;animation-duration:1.4s}
+.ice rect{animation-name:bob2;animation-duration:9s}}
+@media(prefers-reduced-motion:no-preference){
+.hero .wrap>svg{animation:float 7s ease-in-out infinite}.hero .wrap>svg.flip{animation:flip .5s ease-out,float 7s ease-in-out .5s infinite}
+#timer .done>svg{animation:spin 1.1s ease-out}
 #view.in>*{animation:rise .34s ease-out both}#view.in>.sum{animation:none}
 dialog[open]>.in{animation:rise .3s ease-out both}
 .guide details[open]>div{animation:rise .28s ease-out both}
 .chip:active,.go:active,.sec:active,.sq:active{transform:scale(.96)}
+.rec:active,.card:active{transform:perspective(520px) rotateX(9deg) scale(.97)}
 [data-star][aria-pressed=true]{animation:pop .3s ease-out}}
 @keyframes stm{0%{opacity:0;transform:translate(0,8px) scaleX(.8)}35%{opacity:.55}100%{opacity:0;transform:translate(5px,-22px) scaleX(1.5)}}
 @keyframes drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(64px);opacity:0}}
-@keyframes float{50%{transform:translateY(-4px)}}
+@keyframes float{0%,to{transform:perspective(560px) rotateY(-8deg)}50%{transform:perspective(560px) rotateY(8deg) translateY(-4px)}}
+@keyframes flip{0%{transform:perspective(560px) rotateY(-85deg);opacity:0}to{transform:perspective(560px) rotateY(-8deg)}}
+@keyframes spin{0%{transform:perspective(560px) rotateY(-360deg) scale(.6);opacity:0}}
+@keyframes dn{to{transform:translateY(var(--y,0)) scaleY(var(--s,1))}}
+@keyframes flk{0%{transform:scale(.85,.7);opacity:.7}to{transform:scale(1.05,1.15)}}
+@keyframes bob{50%{translate:0 -5px}}
+@keyframes drip2{0%{opacity:0}40%{opacity:1}to{opacity:0;transform:translateY(10px)}}
+@keyframes stm2{0%,to{opacity:0;transform:translateY(3px)}50%{opacity:.5;transform:translateY(-3px)}}
+@keyframes flk2{0%{opacity:.55}}
+@keyframes bob2{50%{translate:0 -2px}}
 @keyframes rise{0%{opacity:0;transform:translateY(12px)}}
 @keyframes pop{50%{transform:scale(1.35)}}
 </style></head><body>
@@ -285,11 +308,11 @@ function art(m,fill=.62){const f=METHODS[m].fam,z={v1:.82,v2:.92,v3:1.04}[m]||1,
  const stm=(...p)=>`<g class="stm">${p.map(([x,y])=>`<path d="M${x} ${y}q-7-9 0-18t0-18"/>`).join('')}</g>`;
  const liq=(x,y,w,h,c)=>`<g clip-path="url(#c${m})"><rect class="liq" x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" style="transform:translateY(${(1-fill)*h}px)"/></g>`;
  if(POUR.includes(f))return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M88 150h64l28 78q4 16-14 16H74q-18 0-14-16z"/></clipPath></defs>${sh}<g transform="translate(120 246) scale(${z}) translate(-120 -246)"><path d="M88 150h64l28 78q4 16-14 16H74q-18 0-14-16z" fill="#ffffff30"/>${liq(56,150,128,96,'#b8702e')}<path d="M92 156l-24 70" stroke="#ffffffb0" stroke-width="5" stroke-linecap="round"/><path d="M150 160q44-6 40 26-3 22-22 24" fill="none" stroke="#ffffff90" stroke-width="8"/><rect x="66" y="136" width="108" height="12" rx="6" fill="#fff"/><path d="M52 56h136l-46 80H98z" fill="#fff"/><path d="M150 56h38l-46 80h-16z" fill="#e6cfb0"/><path d="M80 62l24 68M104 62l10 68M130 62l-4 68" stroke="#dcc09c" stroke-width="3" fill="none"/><path d="M182 68q34-4 28 22-6 22-44 16" fill="none" stroke="#fff" stroke-width="10"/><ellipse cx="120" cy="56" rx="68" ry="12" fill="#f6ead8"/><ellipse cx="120" cy="57" rx="56" ry="8" fill="#3a2013"/><path class="pl" d="M121 0v55" stroke="#e9a84c" stroke-width="5" stroke-linecap="round"/>${stm([86,46],[156,44])}</g></svg>`;
- if(f==='press')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><rect x="66" y="74" width="100" height="166" rx="10"/></clipPath></defs>${sh}<rect x="66" y="74" width="100" height="166" rx="10" fill="#ffffff30"/>${liq(66,84,100,156,'#b8702e')}<path d="M116 20v90" stroke="#fff" stroke-width="5"/><rect x="70" y="106" width="92" height="8" rx="4" fill="#f6ead8"/><circle cx="116" cy="17" r="12" fill="#e9a84c"/><path d="M60 74q0-22 56-22t56 22z" fill="#fff"/><path d="M130 53q42 3 42 21h-34z" fill="#e6cfb0"/><rect x="60" y="150" width="112" height="9" fill="#fff"/><rect x="58" y="232" width="116" height="12" rx="6" fill="#fff"/><path d="M168 92h26q14 0 14 14v72q0 14-14 14h-26" fill="none" stroke="#fff" stroke-width="12"/><path d="M78 86v52" stroke="#ffffffa0" stroke-width="5" stroke-linecap="round"/>${stm([84,48],[146,46])}</svg>`;
+ if(f==='press')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><rect x="66" y="74" width="100" height="166" rx="10"/></clipPath></defs>${sh}<rect x="66" y="74" width="100" height="166" rx="10" fill="#ffffff30"/>${liq(66,84,100,156,'#b8702e')}<path class="dn" style="--y:23px;--s:1.856;transform-origin:116px 20px" d="M116 20v90" stroke="#fff" stroke-width="5"/><rect class="dn" style="--y:100px" x="70" y="106" width="92" height="8" rx="4" fill="#f6ead8"/><circle class="dn" style="--y:23px" cx="116" cy="17" r="12" fill="#e9a84c"/><path d="M60 74q0-22 56-22t56 22z" fill="#fff"/><path d="M130 53q42 3 42 21h-34z" fill="#e6cfb0"/><rect x="60" y="150" width="112" height="9" fill="#fff"/><rect x="58" y="232" width="116" height="12" rx="6" fill="#fff"/><path d="M168 92h26q14 0 14 14v72q0 14-14 14h-26" fill="none" stroke="#fff" stroke-width="12"/><path d="M78 86v52" stroke="#ffffffa0" stroke-width="5" stroke-linecap="round"/>${stm([84,48],[146,46])}</svg>`;
  if(f==='chemex')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M104 132h32l44 88q6 24-18 24H78q-24 0-18-24z"/></clipPath></defs>${sh}<path d="M66 30h108l-38 92 44 98q6 24-18 24H78q-24 0-18-24l44-98z" fill="#ffffff30"/>${liq(56,132,128,112,'#b8702e')}<path d="M74 34h92l-34 78h-24z" fill="#fff"/><path d="M140 34h26l-34 78h-12z" fill="#e6cfb0"/><ellipse cx="120" cy="34" rx="46" ry="8" fill="#3a2013"/><rect x="92" y="108" width="56" height="26" rx="8" fill="#e9a84c"/><circle cx="120" cy="121" r="5" fill="#c98832"/><path d="M92 152l-22 60" stroke="#ffffffb0" stroke-width="5" stroke-linecap="round"/>${stm([102,26],[138,24])}</svg>`;
- if(f==='aero')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M72 186h96v30q0 28-28 28h-40q-28 0-28-28z"/></clipPath></defs>${sh}<path d="M72 186h96v30q0 28-28 28h-40q-28 0-28-28z" fill="#ffffff30"/>${liq(72,186,96,58,'#b8702e')}<path d="M168 198h14q12 0 12 12t-12 12h-16" fill="none" stroke="#ffffff90" stroke-width="8"/><rect x="86" y="62" width="68" height="112" rx="6" fill="#ffffff40"/><rect x="86" y="122" width="68" height="52" fill="#3a2013"/><rect x="76" y="170" width="88" height="14" rx="5" fill="#fff"/><rect x="92" y="22" width="56" height="100" rx="6" fill="#fff"/><path d="M132 22h10q6 0 6 6v88q0 6-6 6h-10z" fill="#e6cfb0"/><rect x="82" y="12" width="76" height="12" rx="6" fill="#e9a84c"/>${stm([176,190],[190,186])}</svg>`;
+ if(f==='aero')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M72 186h96v30q0 28-28 28h-40q-28 0-28-28z"/></clipPath></defs>${sh}<path d="M72 186h96v30q0 28-28 28h-40q-28 0-28-28z" fill="#ffffff30"/>${liq(72,186,96,58,'#b8702e')}<path d="M168 198h14q12 0 12 12t-12 12h-16" fill="none" stroke="#ffffff90" stroke-width="8"/><rect x="86" y="62" width="68" height="112" rx="6" fill="#ffffff40"/><rect class="dn" style="--s:.115;transform-origin:120px 174px" x="86" y="122" width="68" height="52" fill="#3a2013"/><rect x="76" y="170" width="88" height="14" rx="5" fill="#fff"/><g class="dn" style="--y:46px"><rect x="92" y="22" width="56" height="100" rx="6" fill="#fff"/><path d="M132 22h10q6 0 6 6v88q0 6-6 6h-10z" fill="#e6cfb0"/><rect x="82" y="12" width="76" height="12" rx="6" fill="#e9a84c"/></g>${stm([176,190],[190,186])}</svg>`;
  if(f==='moka')return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M74 48h92l-12 84H86z"/></clipPath></defs>${sh}<path d="M168 60h20q12 0 12 12v40q0 12-12 12h-16" fill="none" stroke="#fff" stroke-width="11"/><path d="M74 48h92l-12 84H86z" fill="#ffffff30"/>${liq(74,48,92,84,'#b8702e')}<path d="M70 40h100l-4 10H74z" fill="#fff"/><circle cx="120" cy="30" r="10" fill="#e9a84c"/><path d="M74 54l-20-8 6 22z" fill="#fff"/><path d="M84 132h72v14H84z" fill="#f6ead8"/><path d="M86 146h68l22 98H64z" fill="#fff"/><path d="M134 146h20l22 98h-30z" fill="#e6cfb0"/><circle cx="100" cy="198" r="6" fill="#e9a84c"/>${stm([58,42],[150,22])}</svg>`;
- return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M78 62h84v14q22 10 22 34v114q0 20-20 20H76q-20 0-20-20V110q0-24 22-34z"/></clipPath></defs>${sh}<path d="M78 62h84v14q22 10 22 34v114q0 20-20 20H76q-20 0-20-20V110q0-24 22-34z" fill="#ffffff30"/>${liq(56,84,128,160,'#a8642a')}<g fill="#ffffff55" stroke="#ffffff90" stroke-width="2"><rect x="76" y="136" width="34" height="34" rx="6" transform="rotate(-14 93 153)"/><rect x="124" y="148" width="36" height="36" rx="6" transform="rotate(18 142 166)"/><rect x="90" y="190" width="32" height="32" rx="6" transform="rotate(8 106 206)"/></g><rect x="70" y="40" width="100" height="24" rx="7" fill="#e9a84c"/><path d="M136 40h27q7 0 7 7v10q0 7-7 7h-27z" fill="#c98832"/><path d="M70 116v84" stroke="#ffffffa0" stroke-width="6" stroke-linecap="round"/></svg>`}
+ return`<svg viewBox="0 0 240 256" aria-hidden="true"><defs><clipPath id="c${m}"><path d="M78 62h84v14q22 10 22 34v114q0 20-20 20H76q-20 0-20-20V110q0-24 22-34z"/></clipPath></defs>${sh}<path d="M78 62h84v14q22 10 22 34v114q0 20-20 20H76q-20 0-20-20V110q0-24 22-34z" fill="#ffffff30"/>${liq(56,84,128,160,'#a8642a')}<g class="ice" fill="#ffffff55" stroke="#ffffff90" stroke-width="2"><rect x="76" y="136" width="34" height="34" rx="6" transform="rotate(-14 93 153)"/><rect x="124" y="148" width="36" height="36" rx="6" transform="rotate(18 142 166)"/><rect x="90" y="190" width="32" height="32" rx="6" transform="rotate(8 106 206)"/></g><rect x="70" y="40" width="100" height="24" rx="7" fill="#e9a84c"/><path d="M136 40h27q7 0 7 7v10q0 7-7 7h-27z" fill="#c98832"/><path d="M70 116v84" stroke="#ffffffa0" stroke-width="6" stroke-linecap="round"/></svg>`}
 const tone=d=>/mel/.test(d.k)?'#c98a2b':/gelado/.test(d.k)?'#2a1710':/espuma/.test(d.k)?'#8a5a3c':'#5a3422';
 const cup=d=>{const ice=/gelado/.test(d.k),id='u'+d.id,p=ice?'M62 30h76l-9 136q-1 10-11 10H82q-10 0-11-10z':'M40 74h112v40q0 56-56 56t-56-56z',y=ice?44:78,h=ice?134:94;
  return`<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="${tone(d)}"/><ellipse cx="100" cy="179" rx="72" ry="9" fill="#00000030"/><clipPath id="${id}"><path d="${p}"/></clipPath>${ice?'':'<path d="M150 88h12q18 0 18 18t-18 18h-14" fill="none" stroke="#fff" stroke-width="10"/>'}<path d="${p}" fill="#ffffff35"/><g clip-path="url(#${id})"><rect y="${y}" width="200" height="${h}" fill="${d.c[2]}"/><rect y="${y}" width="200" height="${h*.62}" fill="${d.c[1]}"/><path d="M0 ${y}h200v${h*.26}q-50 12-100 0t-100 0z" fill="${d.c[0]}"/>${ice?'<rect x="78" y="88" width="24" height="24" rx="5" fill="#ffffff45" transform="rotate(-12 90 100)"/><rect x="104" y="112" width="24" height="24" rx="5" fill="#ffffff45" transform="rotate(16 116 124)"/>':''}</g><path d="${p}" fill="none" stroke="#ffffffc0" stroke-width="4"/></svg>`};
@@ -300,8 +323,20 @@ const pic=b=>src(b)?`<img class="ph" alt="Foto de ${esc(b.name)}" src="${esc(src
 const BRAND=`<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 9q16-5 32 0v14q0 15-16 21Q8 38 8 23z" fill="#f6ead8"/><ellipse cx="24" cy="24" rx="7.6" ry="10.6" transform="rotate(28 24 24)" fill="#3f2316"/><path d="M28.6 15.6q-7.4 4.6-4.4 8.6t-4.8 8.4" fill="none" stroke="#f6ead8" stroke-width="1.9" stroke-linecap="round"/></svg><span>Coffee Guide</span></div>`;
 /* ---------- telas ---------- */
 /* por cima do desenho no cronômetro: a chaleira de bico fino gira sobre o coador enquanto há água para despejar, e as gotas caem na jarra */
-function fx(m){const f=METHODS[m].fam;if(!POUR.includes(f)&&f!=='chemex')return'';const z={v1:.82,v2:.92,v3:1.04}[m]||1,ch=f==='chemex',cy=ch?34:246-190*z,rx=ch?30:42*z,ry=ch?5:7*z;
- return`<svg class="fx" viewBox="0 0 240 256" aria-hidden="true"><circle class="drip" cx="120" cy="${ch?138:246-96*z}" r="4" fill="#e9a84c"/><g class="ket" transform="translate(120 ${cy})"><g><animateMotion dur="2.6s" repeatCount="indefinite" path="M${-rx} 0a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0"/><path d="M0 -34v36" stroke="#e9a84c" stroke-width="4" stroke-linecap="round"/><path d="M0 -34c0-14 14-16 22-10s10 26 22 30" fill="none" stroke="#f6ead8" stroke-width="6" stroke-linecap="round"/><path d="M40 -54h44l6 46H34z" fill="#f6ead8"/><path d="M70 -54h14l6 46H74z" fill="#e6cfb0"/><rect x="45" y="-61" width="34" height="8" rx="4" fill="#e9a84c"/><path d="M86 -48q20 0 20 17t-17 18" fill="none" stroke="#f6ead8" stroke-width="6" stroke-linecap="round"/></g></g></svg>`}
+/* ação do passo, lida no texto dele: apertar o êmbolo, fogo aceso ou baixo, válvula fechada ou aberta */
+/* shortcut: a ação sai do texto do passo; se as receitas ganharem um campo próprio para isso, ler dele */
+function act(ss,i){const x=ss[i].x;return/^Aperte/.test(x)?'press':/tire do fogo/.test(x)?'':/baixe ainda mais o fogo/.test(x)?'low':/fogo/.test(x)?'heat':ss.slice(0,i+1).reduce((o,s)=>/válvula aberta|(Libere|Abra) a válvula/.test(s.x)?'drain':/válvula fechada|Feche a válvula/.test(s.x)?'hold':o,'')}
+/* em que passos o café escoa para o recipiente do desenho; em cada trecho seguido desses, o nível sobe por igual até a parte da água já despejada */
+const flows=(f,a)=>f==='aero'?a==='press':f==='moka'?a==='low':a!=='hold';
+function flow(p,e,f){const ss=p.steps,on=ss.map((_,i)=>flows(f,act(ss,i))),tot=ss.at(-1).g;let lv=0;
+ for(let i=0;i<ss.length;i++){if(!on[i])continue;const t0=ss[i].t;while(on[i+1])i++;const t1=(ss[i+1]||{t:p.end}).t,to=tot&&on.includes(true,i+1)?ss[i].g/tot:1;
+  if(e<t1)return lv+(to-lv)*clamp((e-t0)/(t1-t0),0,1);lv=to}
+ return on.includes(true)?lv:e/p.end}
+RECIPES.forEach(r=>r.end&&/aero|moka/.test(r.fam)&&console.assert(r.s.some((_,i)=>flows(r.fam,act(r.s,i))),'receita sem passo em que o café escoa: '+r.id));
+function fx(m){const f=METHODS[m].fam;if(f==='moka')return`<svg class="fx" viewBox="0 0 240 256" aria-hidden="true"><g class="flame">${[84,102,120,138,156].map((x,i)=>`<path d="M${x} 248c-9-7-8-17 0-28 8 11 9 21 0 28z" fill="${i%2?'#c98832':'#e9a84c'}"/>`).join('')}</g></svg>`;if(!POUR.includes(f)&&f!=='chemex')return'';
+ /* shortcut: "reduzir movimento" é lido ao abrir o cronômetro; se mudar no meio do preparo, a chaleira só acompanha no próximo */
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,k=rm?.35:1,z={v1:.82,v2:.92,v3:1.04}[m]||1,ch=f==='chemex',cy=ch?34:246-190*z,rx=(ch?30:42*z)*k,ry=(ch?5:7*z)*k;
+ return`<svg class="fx" viewBox="0 0 240 256" aria-hidden="true"><circle class="drip" cx="120" cy="${ch?138:246-96*z}" r="4" fill="#e9a84c"/><g class="ket" transform="translate(120 ${cy})"><g><animateMotion dur="${rm?7:2.6}s" repeatCount="indefinite" path="M${-rx} 0a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0"/><path d="M0 -34v36" stroke="#e9a84c" stroke-width="4" stroke-linecap="round"/><path d="M0 -34c0-14 14-16 22-10s10 26 22 30" fill="none" stroke="#f6ead8" stroke-width="6" stroke-linecap="round"/><path d="M40 -54h44l6 46H34z" fill="#f6ead8"/><path d="M70 -54h14l6 46H74z" fill="#e6cfb0"/><rect x="45" y="-61" width="34" height="8" rx="4" fill="#e9a84c"/><path d="M86 -48q20 0 20 17t-17 18" fill="none" stroke="#f6ead8" stroke-width="6" stroke-linecap="round"/></g></g></svg>`}
 const V={};
 const hd=(n,t)=>`<h2><span class="st" aria-hidden="true">${n}</span>${t}</h2>`;
 V.brew=()=>{const m=M(),cold=m.fam==='cold',bs=items('cafe'),rr=RR[m.fam]||[10,20];return`
@@ -499,7 +534,7 @@ async function connect(){const c=window.claude;if(!c?.use){sync='off';return}
 
 /* ---------- cronômetro ---------- */
 /* window.native só existe no app de loja (src/native.js). Na web, cada função tem um substituto ou não faz nada. */
-const N=window.native||null,APPV='1.0',SUPPORT='coffeeguide.app@outlook.com';
+const N=window.native||null,APPV='1.0',APPD='30/12/2026',SUPPORT='coffeeguide.app@outlook.com';
 const buzz=end=>{try{N?N.haptic(end?'end':'step'):navigator.vibrate?.(end?[180,120,180]:180)}catch{}};
 /* avisos do sistema para cada etapa que ainda vai chegar e para o fim do cold brew */
 function alerts(){if(!N)return;const r=S.run,l=[],now=Date.now()+1500;
@@ -519,11 +554,11 @@ function beat(){const r=S.run;if(!r||r.done)return;const e=el(),p=r.plan;if(e>=p
  $('#ck').textContent=clock(e);
  if(i!==beeped){const n=$('#nw');n.innerHTML=`${s.add?`<span class="big">até ${nf(s.g)} g</span>`:''}${esc(s.x)}`;if(beeped>=0){beep();buzz();n.classList.remove('hit');void n.offsetWidth;n.classList.add('hit')}beeped=i}
  $('#nx').textContent=`Em ${clock(Math.ceil(nt-e))}: ${n?n.x+(n.add?`, até ${nf(n.g)} g`:''):'pronto para servir'}`;
- const f=clamp(METHODS[r.m].fam==='press'?s.g/r.hot:e/p.end,.03,1)*.8,q=$('#timer .liq');q.style.transform=`translateY(${(1-f)*q.getAttribute('height')}px)`;
- $('#timer').dataset.st=r.pause!=null?'pause':s.add&&e-s.t<Math.max(8,(nt-s.t)*.6)?'pour':'wait';
+ const fam=METHODS[r.m].fam,f=clamp(fam==='press'?s.g/r.hot:flow(p,e,fam),.03,1)*.8,q=$('#timer .liq');q.style.transform=`translateY(${(1-f)*q.getAttribute('height')}px)`;
+ const T=$('#timer');T.dataset.st=r.pause!=null?'pause':s.add&&e-s.t<Math.max(8,(nt-s.t)*.6)?'pour':'wait';T.dataset.act=act(p.steps,i);T.style.setProperty('--d',nt-s.t+'s');
  $('#pz').textContent=r.pause!=null?'Continuar':'Pausar'}
 function finish(){const r=S.run;r.done=true;clearInterval(tick);awake(false);beep();buzz(1);alerts();doneUI()}
-function doneUI(){const r=S.run;$('#timer').innerHTML=`<div class="in"><div class="top"><h2>Pronto para servir</h2><button class="sec" data-a="quit">Sair</button></div><div class="art">${art(r.m,.8)}</div><p style="text-align:center;font-size:19px;margin:18px 0 8px">Como ficou?</p><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" aria-label="${n} de 5" aria-pressed="${n<=r.stars}">★</button>`).join('')}</div><form style="margin:8px 0 20px"><label for="ln">O que você sentiu na xícara?</label><textarea id="ln" rows="3" maxlength="400" style="background:#ffffff20;border-color:#ffffff50">${esc(r.note)}</textarea></form><p id="terr" role="alert"></p><div class="btns"><button class="go" data-a="log">Salvar preparo</button></div></div>`;if(!$('#timer').open)$('#timer').showModal();bar();save()}
+function doneUI(){const r=S.run;$('#timer').innerHTML=`<div class="in"><div class="top"><h2>Pronto para servir</h2><button class="sec" data-a="quit">Sair</button></div><div class="art done${r.plan.steps.some((_,i,a)=>act(a,i)==='press')?' down':''}">${art(r.m,.8)}</div><p style="text-align:center;font-size:19px;margin:18px 0 8px">Como ficou?</p><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" aria-label="${n} de 5" aria-pressed="${n<=r.stars}">★</button>`).join('')}</div><form style="margin:8px 0 20px"><label for="ln">O que você sentiu na xícara?</label><textarea id="ln" rows="3" maxlength="400" style="background:#ffffff20;border-color:#ffffff50">${esc(r.note)}</textarea></form><p id="terr" role="alert"></p><div class="btns"><button class="go" data-a="log">Salvar preparo</button></div></div>`;if(!$('#timer').open)$('#timer').showModal();bar();save()}
 function quit(){clearInterval(tick);awake(false);S.run=null;if($('#timer').open)$('#timer').close();bar();alerts();save()}
 const sound=()=>{try{audio??=new(window.AudioContext||webkitAudioContext);audio.resume()}catch{}};
 
@@ -536,7 +571,7 @@ const A={
   for(const x of[...items('cafe'),...items('log')])try{await remove(x)}catch(e){console.warn(e);ok=false}
   local=[];try{localStorage.removeItem(KEY);localStorage.removeItem(LOC)}catch{}for(const k in pics)delete pics[k];idb.clear().then(()=>{try{indexedDB.deleteDatabase('coffee-guild')}catch{}})
   clearInterval(tick);S=fixState({});S.tab='beans';dmsg=ok?'Todos os seus dados foram apagados.':'Apaguei os dados deste aparelho, mas não consegui apagar os da sua conta agora.';bar();alerts();render(true)},
- about(){shown={about:1};open($('#sheet'),`<div class="in"><div class="top"><h2>Sobre e privacidade</h2>${close}</div><p>Coffee Guide, versão ${APPV}.</p>
+ about(){shown={about:1};open($('#sheet'),`<div class="in"><div class="top"><h2>Sobre e privacidade</h2>${close}</div><p>Coffee Guide, versão ${APPV}, de ${APPD}.</p>
 <section><h3>Privacidade</h3><p style="margin-top:8px">${window.claude?'Nesta versão de teste, dentro do Claude, seus cafés, fotos e preparos ficam neste aparelho e na sua conta do Claude. A leitura do rótulo e a análise enviam a foto e os dados do café ao Claude, e só acontecem quando você escolhe a foto ou pede a análise.':'O Coffee Guide não tem conta, não tem anúncios e não rastreia você. Seus cafés, fotos e preparos ficam só neste aparelho. Nada é enviado para nós nem para terceiros.'}</p><p style="margin-top:8px">A câmera e as fotos são usadas apenas quando você escolhe a foto de um café. As notificações servem só para avisar as etapas do preparo. Para apagar tudo, use “Apagar todos os meus dados” em Meus cafés${window.claude?'':' ou desinstale o app'}.</p></section>
 <section><h3>Receitas</h3><p style="margin-top:8px">As receitas de campeões mostram a fonte e o que foi adaptado. As notas de sensorial de cada receita são estimativas do app, não um dado oficial.</p></section>
 <section><h3>Marcas</h3><p style="margin-top:8px">Hario, V60, Switch, Chemex, AeroPress, Kalita Wave, Clever, Melodrip, Orea, Origami, Solo, UFO e World Brewers Cup, e os nomes das pessoas citadas, pertencem aos seus donos. O Coffee Guide não tem vínculo com essas marcas e pessoas.</p></section>
@@ -553,7 +588,7 @@ ${SUPPORT?`<section><h3>Contato</h3><p style="margin-top:8px">${SUPPORT}</p></se
  analyse(b){analyse(b.dataset.id)},stop(){reader?.abort()},
  close(){$('#sheet').close()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.tab){S.tab=d.tab;render(true)}else if(d.go){const[m,r]=d.go.split('|');S.goal='';setMethod(m);setRecipe(r);S.tab='brew';render(true)}else if('pick'in d){S.bean=d.pick;setRecipe(S.rec);rerow()}else if(d.m){setMethod(d.m);rerow();seeRec()}else if(d.r){setRecipe(d.r);rerow()}
+ if(d.tab){S.tab=d.tab;render(true)}else if(d.go){const[m,r]=d.go.split('|');S.goal='';setMethod(m);setRecipe(r);S.tab='brew';render(true)}else if('pick'in d){S.bean=d.pick;setRecipe(S.rec);rerow()}else if(d.m){setMethod(d.m);rerow();seeRec();$('.hero .wrap>svg')?.classList.add('flip')}else if(d.r){setRecipe(d.r);rerow()}
  else if(d.k){const i=$('#i-'+d.k);S[d.k]=clamp(d.k==='water'?Math.round(S.water/10)*10+ +d.d:r1(S[d.k]+ +d.d*(d.k==='r'?5:1)),+i.min,+i.max);recalc();paint()}
  else if(d.q){S.water=+d.q;recalc();paint()}else if(d.fix){S.fix=d.fix;if(d.fix==='w'){S.water=clamp(S.water,...M().w)}else S.dose=clamp(S.dose,M().min,M().max);recalc();rerow()}
  else if('goal'in d){S.goal=d.goal;if(d.goal){const x=rank()[0],a=bean()?.ia?.melhores?.find(m=>m.s===d.goal&&m.id===x.id);setRecipe(x.id,a)}rerow();const l=$('.recs');if(l)l.scrollLeft=0}

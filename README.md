@@ -51,3 +51,10 @@ A página confere se `window.native` existe. No navegador ela usa os substitutos
 ## Dados
 
 Cafés e preparos ficam no `localStorage` e as fotos no IndexedDB do app. O estado salvo tem versão e é validado ao abrir, então um dado inesperado volta ao padrão sem apagar os cafés.
+
+## Ideias para depois
+
+Guardadas a pedido, ainda sem código.
+
+- **Fotos e links de afiliado dos equipamentos e cafés indicados**, no Guia, em "O que ter em casa". Antes de fazer: conta de afiliado aprovada, fotos próprias ou com licença por escrito, aviso de publicidade ao lado de cada link, e atualizar a política de privacidade e os textos da loja, que hoje dizem "sem anúncios". Na Amazon, link dentro de app só rende comissão depois que ela aprova o app, e precisa abrir no Safari ou no app da Amazon, nunca numa janela dentro do app.
+- **Área para os usuários compartilharem experiências**, como uma rede social. Pede conta, servidor e moderação: filtro, denúncia, bloqueio e contato publicado (diretriz 1.2 da Apple), além da LGPD e da Lei 15.211/2025, sobre menores de idade.
