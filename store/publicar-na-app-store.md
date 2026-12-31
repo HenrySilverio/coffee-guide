@@ -48,8 +48,8 @@ A escolha do time altera um arquivo do projeto. Depois dela, vale fazer o commit
    - SKU: `coffeeguide-ios` (é interno e não muda depois)
    - User Access: Full Access
 
-   Se o Bundle ID não aparecer na lista, registre-o em developer.apple.com/account, em **Certificates, Identifiers & Profiles > Identifiers > + > App IDs**, com "Explicit" e o mesmo texto. Se o nome já estiver em uso na loja, o site avisa. Uma alternativa de 30 caracteres é "Coffee Guide: receitas de café".
-10. No Xcode, escolha o destino **Any iOS Device (arm64)** e use **Product > Archive**.
+   O Bundle ID só aparece na lista depois de registrado, porque o Xcode cria um perfil genérico e não registra o identificador pelo nome. Registre-o antes em developer.apple.com/account, em **Certificates, Identifiers & Profiles > Identifiers > + > App IDs > App**, com "Explicit", o mesmo texto e nenhuma capability. Depois recarregue a página do App Store Connect. Se o nome já estiver em uso na loja, o site avisa. Uma alternativa de 30 caracteres é "Coffee Guide: receitas de café".
+10. No Xcode, crie um certificado de distribuição neste Mac, uma vez só: **Settings > Apple Accounts > (seu time) > Manage Certificates… > + > Apple Distribution**. Sem ele o Xcode assina nos servidores da Apple e, com acento no nome do time, o envio é recusado com "Invalid Signature" (ITMS-90035). Depois, com o seu iPhone ou **Any iOS Device (arm64)** como destino, use **Product > Archive**, na barra de menus do Mac. Se o Xcode oferecer Xcode Cloud ou "Create Git Repository", cancele.
 11. Na janela **Organizer**, clique em **Validate App**, que aponta erros antes do envio, e depois em **Distribute App > App Store Connect > Distribute**. Não use "TestFlight Internal Only": esse build não pode ir para a loja. A cada novo envio o número do build precisa subir, e o Xcode faz isso sozinho nessa tela.
 12. No App Store Connect, na aba **TestFlight > Build Uploads**, o build passa de Processing a Complete e chega um e-mail. Se aparecer "Missing Compliance", clique em **Manage** e responda que o app não usa criptografia.
 
