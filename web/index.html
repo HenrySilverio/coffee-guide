@@ -43,8 +43,10 @@ section{padding:22px 0 0}section>h2{margin-bottom:12px}
 .sum small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
 .sum b{display:block;font:800 19px/1.15 Gabarito,sans-serif;color:var(--honey);white-space:nowrap}
 .sum div:last-child{flex:1.7 1 0;max-width:190px}.sum div:last-child b{font-size:16px;line-height:22px;overflow:hidden;text-overflow:ellipsis}
+/* o perfil de temperatura ("96→80 °C") é mais largo que os outros valores: divide com a moagem o espaço que era dela */
+.sum .tp,.sum .tp+div{flex:1.35 1 0}.sum .tp{max-width:170px}.sum .tp b{font-size:16px;line-height:22px}
 .pick{display:flex;gap:8px}.pick select{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 12px;font:inherit;font-weight:600}.pick .sec{flex:none}
-.sub{margin:20px 0 6px}.mine{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two input{width:100%}.rstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.rstep.cold{grid-template-columns:minmax(0,1fr) 48px}.rstep input{margin:0;min-width:0;width:100%}.rstep [name=sx]{grid-column:1/-1}.rstep.cold [name=sx]{grid-column:1;grid-row:1}.rstep .sq{grid-column:-2}.prep{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}.steps small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}#timer .how{display:block;font-size:15px;opacity:.8;margin-top:4px}
+.sub{margin:20px 0 6px}.mine{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}#rf .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#rf .two input{width:100%}.rstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.rstep.cold{grid-template-columns:minmax(0,1fr) 48px}.rstep input{margin:0;min-width:0;width:100%}.rstep [name=sx]{grid-column:1/-1}.rstep.cold [name=sx]{grid-column:1;grid-row:1}.rstep .sq{grid-column:-2}.prep{margin:0;padding-left:20px;display:grid;gap:8px;line-height:1.45}.steps small{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin-top:2px}#timer .how{display:block;font-size:15px;opacity:.8;margin-top:4px}
 .resumo{background:var(--soft);border-radius:18px;padding:4px 16px;margin:0}.resumo div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.resumo div:last-child{border:0}
 .resumo dt{color:var(--mut);flex:none}.resumo dd{margin:0;font-weight:700;text-align:right}.resumo small{font-weight:500;color:var(--mut)}
 .st{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--act);color:var(--onact);font-size:15px;margin-right:10px;vertical-align:2px}
@@ -119,8 +121,8 @@ ul{padding-left:20px;margin:0}li{margin-bottom:4px}
 #timer[data-st=pour] .drip,#timer[data-st=wait] .drip{display:block;animation:drip .9s ease-in infinite}
 #timer[data-act=hold] .drip{display:none}
 #timer[data-act=press] .dn{animation:dn var(--d,20s) linear forwards}
-/* na tela "Pronto para servir" de uma receita em que se aperta, o êmbolo já aparece embaixo */
-#timer .down .dn{animation:none;transform:translateY(var(--y,0)) scaleY(var(--s,1))}
+/* nos passos depois de apertar e na tela "Pronto para servir" de uma receita em que se aperta, o êmbolo fica embaixo */
+#timer .down .dn,#timer[data-act=pressed] .dn{animation:none;transform:translateY(var(--y,0)) scaleY(var(--s,1))}
 #timer[data-act=heat] .flame,#timer[data-act=low] .flame{display:block}
 .flame{transform-origin:120px 248px;transition:transform .8s}#timer[data-act=low] .flame{transform:scaleY(.6)}
 .flame path{transform-box:fill-box;transform-origin:50% 100%;animation:flk .42s ease-in-out infinite alternate}.flame path:nth-child(2n){animation-duration:.56s}
@@ -368,9 +370,9 @@ const pic=b=>src(b)?`<img class="ph" alt="Foto de ${esc(b.name)}" src="${esc(src
 const BRAND=`<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 9q16-5 32 0v14q0 15-16 21Q8 38 8 23z" fill="#f6ead8"/><ellipse cx="24" cy="24" rx="7.6" ry="10.6" transform="rotate(28 24 24)" fill="#3f2316"/><path d="M28.6 15.6q-7.4 4.6-4.4 8.6t-4.8 8.4" fill="none" stroke="#f6ead8" stroke-width="1.9" stroke-linecap="round"/></svg><span>Coffee Guide</span></div>`;
 /* ---------- telas ---------- */
 /* por cima do desenho no cronômetro: a chaleira de bico fino gira sobre o coador enquanto há água para despejar, e as gotas caem na jarra */
-/* ação do passo, lida no texto dele: apertar o êmbolo, fogo aceso ou baixo, válvula fechada ou aberta */
+/* ação do passo, lida no texto dele: apertar o êmbolo (e êmbolo já apertado, nos passos seguintes), fogo aceso ou baixo, válvula fechada ou aberta */
 /* shortcut: a ação sai do texto do passo; se as receitas ganharem um campo próprio para isso, ler dele */
-function act(ss,i){const x=ss[i].x;return/^Aperte/.test(x)?'press':/tire do fogo/.test(x)?'':/baixe ainda mais o fogo/.test(x)?'low':/fogo/.test(x)?'heat':ss.slice(0,i+1).reduce((o,s)=>/válvula aberta|(Libere|Abra) a válvula/.test(s.x)?'drain':/válvula fechada|Feche a válvula/.test(s.x)?'hold':o,'')}
+function act(ss,i){const x=ss[i].x;return/^Aperte/.test(x)?'press':ss.slice(0,i).some(s=>/^Aperte/.test(s.x))?'pressed':/tire do fogo/.test(x)?'':/baixe ainda mais o fogo/.test(x)?'low':/fogo/.test(x)?'heat':ss.slice(0,i+1).reduce((o,s)=>/válvula aberta|(Libere|Abra) a válvula/.test(s.x)?'drain':/válvula fechada|Feche a válvula/.test(s.x)?'hold':o,'')}
 /* em que passos o café escoa para o recipiente do desenho; em cada trecho seguido desses, o nível sobe por igual até a parte da água já despejada */
 const flows=(f,a)=>f==='aero'?a==='press':f==='moka'?a==='low':a!=='hold';
 function flow(p,e,f){const ss=p.steps,on=ss.map((_,i)=>flows(f,act(ss,i))),tot=ss.at(-1).g;let lv=0;
@@ -468,8 +470,8 @@ function paint(){if(S.tab!=='brew')return;const w=calc(),r=R(),m=M(),cold=m.fam=
  $('#mine').innerHTML=r.mine?`<button class="sec" data-a="editrec">Editar receita</button><button class="sec warn" data-a="delrec">Excluir</button>`:'';
  $('#src').innerHTML=[r.o&&!r.mine?`Original: ${nf(r.o,1)} g de café e ${nf(r.o*r.r)} g de água${r.ice?' e gelo':''}.`:'',r.ad||'',r.src?`Fonte: <a href="${r.src[1]}" target="_blank" rel="noopener">${r.src[0]}</a>.`:''].filter(Boolean).join(' ');
  const heat=cold?`${t.h} ${r.u||'na geladeira'}`:m.noc?'fogo baixo':t.c,parts=[`${t.dose} de café`,`${nf(w.hot)} g de água`,...(w.ice?[`${nf(w.ice)} g de gelo`]:[]),heat];
- $('#read').innerHTML=parts.join('<br>');{const b=bean(),gr=r.g.split(',')[0],cell=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`,row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,tot=cold?t.h:clock((r.k||m.k)===1?r.end:Math.round(r.end*(r.k||m.k)/5)*5)+' min';
-  $('#sum').innerHTML=cell('Café',t.dose)+cell('Água',nf(w.hot)+' g')+(w.ice?cell('Gelo',nf(w.ice)+' g'):'')+cell(cold?'Tempo':m.noc?'Fogo':'Temp.',cold?t.h:m.noc?'baixo':temps().length>1?temps()[0]+'→'+temps().at(-1)+' °C':t.c)+cell('Moagem',gr);
+ $('#read').innerHTML=parts.join('<br>');{const b=bean(),gr=r.g.split(',')[0],cell=(l,v,k)=>`<div${k?' class="tp"':''}><small>${l}</small><b>${v}</b></div>`,row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`,tot=cold?t.h:clock((r.k||m.k)===1?r.end:Math.round(r.end*(r.k||m.k)/5)*5)+' min';
+  $('#sum').innerHTML=cell('Café',t.dose)+cell('Água',nf(w.hot)+' g')+(w.ice?cell('Gelo',nf(w.ice)+' g'):'')+cell(cold?'Tempo':m.noc?'Fogo':'Temp.',cold?t.h:m.noc?'baixo':temps().length>1?temps()[0]+'→'+temps().at(-1)+' °C':t.c,!cold&&!m.noc&&temps().length>1)+cell('Moagem',gr);
   $('#resumo').innerHTML=row('Café',b?esc(b.name)+[b.roaster,b.process,b.roast!=='nd'?ROAST[b.roast].n.toLowerCase():''].filter(Boolean).map(x=>'<br><small>'+esc(x)+'</small>').join(''):'Qualquer café')+row('Método',m.n)+row('Receita',r.n+(r.by?'<br><small>'+r.by+'</small>':''))+row('Café moído',t.dose)+row('Água',nf(w.hot)+' g'+(w.ice?' e '+nf(w.ice)+' g de gelo':''))+row('Proporção',t.r)+row(cold?'Infusão':m.noc?'Fogo':'Temperatura',cold?`${t.h} ${r.u||'na geladeira'}`:m.noc?'Baixo, com água já quente':temps().length>1?temps().join(' → ')+' °C':t.c)+row('Moagem',r.g[0].toUpperCase()+r.g.slice(1))+row(cold?'Tempo total':'Tempo de preparo',tot)+row('Rende',`perto de ${nf(Math.max(0,Math.round((w.water-2*S.dose)/10)*10))} ml`)}
  $('#tip').textContent=`Moagem ${r.g}. 1 g de água é igual a 1 ml.`;$('#mtip').textContent=m.tip;
  {const b=bean();$('#roast').textContent=!b?(items('cafe').length?'Escolha um café para o app ajustar a temperatura à torra e lembrar das suas notas.':'Cadastre seus cafés para o app ajustar a temperatura à torra e lembrar das suas notas.'):cold||m.noc?ROAST[b.roast].n+'.':b&&!cold?ROAST[b.roast].n+(ROAST[b.roast].a?': temperatura da receita ajustada em '+(ROAST[b.roast].a>0?'+':'−')+Math.abs(ROAST[b.roast].a)+' °C.':': temperatura da receita mantida.'):''}
@@ -620,7 +622,7 @@ async function exportAll(){const say=t=>{dmsg=t;const e=$('#dmsg');if(e)e.textCo
   const data=new Blob([JSON.stringify({app:'coffee-guide',v:VER,at:Date.now(),items:out})],{type:'application/json'}),filename='coffee-guide-backup.json';
   if(dl)await dl.save({filename,data});else if(N)await N.saveFile(filename,await data.text());else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   const mine=items('rec').length+items('drk').length;say(`Backup salvo com ${plural(items('cafe').length,'café','cafés')}${mine?', '+plural(mine,'receita sua','receitas suas'):''} e ${plural(items('log').length,'preparo','preparos')}.`)}
- catch(e){console.warn(e);say(e?.code==='declined'?'Backup cancelado.':'Não consegui salvar o backup agora.')}}
+ catch(e){console.warn(e);say(e?.code==='declined'||/cancel/i.test(e?.message)?'Backup cancelado.':'Não consegui salvar o backup agora.')}} /* no iPhone, fechar a folha de compartilhar rejeita com "Share canceled" */
 async function importAll(file){const say=t=>{dmsg=t;const e=$('#dmsg');if(e)e.textContent=t};say('Lendo o backup…');
  try{if(file.size>2e8)throw 0;const j=JSON.parse(await file.text());if(!['coffee-guide','coffee-guild'].includes(j?.app)||!Array.isArray(j.items))throw 0;
   let c=0,l=0,u=0;for(const x of j.items.slice(0,5000)){const it=fixItem(x);if(!it)continue;delete it.pl;delete it.photo;if(!await put(it)){say(FULL);return}it.kind==='cafe'?c++:it.kind==='log'?l++:u++}
