@@ -49,9 +49,9 @@ CANTINHO
 PRIVADO
 • Sem conta, sem anúncios e sem rastreamento. Tudo fica no seu iPhone.
 
-## Palavras-chave (até 100, separadas por vírgula)
+## Palavras-chave (até 100 bytes, separadas por vírgula; letra acentuada conta 2)
 
-café,coado,prensa,cold brew,receita,barista,filtro,grãos,cappuccino,latte,proporção,timer,especial
+café,coado,prensa,cold brew,receita,barista,grãos,cappuccino,latte,proporção,timer,especial
 
 ## Categoria
 
