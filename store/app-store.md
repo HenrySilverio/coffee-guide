@@ -24,7 +24,9 @@ PREPARE COM SEGURANÇA
 • Siga o passo a passo com o peso que deve aparecer na balança em cada etapa.
 
 RECEITAS PARA CADA EXPERIÊNCIA
-• Coado, prensa francesa e cold brew.
+• Doze métodos: coador comum e de pano, coadores cônicos e de fundo plano, imersão com válvula, prensa francesa, cafeteira italiana, cold brew e outros.
+• Cada receita mostra o que fazer antes de começar, a técnica de cada despejo e a temperatura da água em cada etapa.
+• Crie e guarde as suas próprias receitas.
 • Receitas de campeões de café coado, com a fonte de cada uma e o que foi adaptado.
 • Diga o que quer sentir na xícara, como doçura, acidez, corpo ou frescor, e veja as receitas mais indicadas.
 
@@ -38,8 +40,11 @@ SEUS CAFÉS
 • Dê nota a cada preparo. As suas notas passam a orientar as sugestões.
 • Faça backup e leve seus dados para outro aparelho.
 
+GUIA PARA QUEM ESTÁ COMEÇANDO
+• Por onde começar, o que ter em casa, como escolher a moagem e o café.
+
 CANTINHO
-• Bebidas com leite vaporizado, mel, espumas e cafés gelados, com ingredientes por número de pessoas.
+• Bebidas com leite vaporizado, mel, espumas e cafés gelados, com ingredientes por número de pessoas. Guarde também as suas.
 
 PRIVADO
 • Sem conta, sem anúncios e sem rastreamento. Tudo fica no seu iPhone.
